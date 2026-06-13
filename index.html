@@ -1,0 +1,234 @@
+	<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GG BET</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{background:#0a0a0a;color:white;}
+
+/* HEADER */
+header{
+    background:#111;
+    padding:15px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{color:#00ff88;font-size:26px;font-weight:bold;}
+.wallet{color:#00ff88;background:#1a1a1a;padding:8px 12px;border-radius:10px;}
+
+/* HERO */
+.hero{text-align:center;padding:60px 20px;}
+.hero h1{font-size:45px;}
+.hero p{color:#aaa;margin-top:10px;}
+
+.btn{
+    background:#00ff88;
+    border:none;
+    padding:10px;
+    width:100%;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* MATCH UI */
+.section{padding:30px 6%;}
+.match{
+    background:#161616;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.odds button{
+    margin-left:5px;
+    padding:6px 10px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.box{
+    background:#1a1a1a;
+    padding:20px;
+    width:320px;
+    border-radius:12px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    border:none;
+}
+
+.small{font-size:12px;color:#aaa;margin-bottom:10px;}
+.close{float:right;color:red;cursor:pointer;}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">GG BET</div>
+    <div class="wallet">Balance: ₦ <span id="balance">1000</span></div>
+</header>
+
+<section class="hero">
+    <h1>WELCOME TO GG BET</h1>
+    <p>Create account to start betting</p>
+    <button class="btn" onclick="openSignup()">Create Account</button>
+</section>
+
+<section class="section">
+    <h2>LIVE MATCHES</h2>
+
+    <div class="match">
+        <div>Arsenal vs Chelsea</div>
+        <div class="odds">
+            <button onclick="bet('Arsenal Win')">2.10</button>
+            <button onclick="bet('Draw')">3.20</button>
+            <button onclick="bet('Chelsea Win')">2.80</button>
+        </div>
+    </div>
+</section>
+
+<!-- SIGNUP / LOGIN MODAL -->
+<div class="modal" id="modal">
+
+<div class="box">
+
+<span class="close" onclick="closeModal()">X</span>
+
+<!-- STEP 1: SIGNUP -->
+<div id="signupBox">
+<h3>Create Account</h3>
+
+<input id="email" placeholder="Gmail address">
+
+<input id="phone" placeholder="+234 phone number">
+
+<input id="pass" type="password" placeholder="Password">
+
+<p class="small">Only +234 numbers allowed</p>
+
+<button class="btn" onclick="createAccount()">Continue</button>
+</div>
+
+<!-- STEP 2: OTP -->
+<div id="otpBox" class="hidden">
+<h3>Verify Account</h3>
+
+<p class="small">Enter OTP sent to your phone (demo: 1234)</p>
+
+<input id="otp" placeholder="Enter OTP">
+
+<button class="btn" onclick="verifyOtp()">Verify</button>
+</div>
+
+<!-- STEP 3: LOGIN SUCCESS -->
+<div id="doneBox" class="hidden">
+<h3>Account Verified ✅</h3>
+<button class="btn" onclick="closeModal()">Enter Platform</button>
+</div>
+
+</div>
+</div>
+
+<script>
+let balance = 1000;
+let tempUser = {};
+
+function openSignup(){
+    document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display="none";
+}
+
+/* SIGNUP */
+function createAccount(){
+    let email = document.getElementById("email").value;
+    let phone = document.getElementById("phone").value;
+    let pass = document.getElementById("pass").value;
+
+    // validate gmail
+    if(!email.includes("@gmail.com")){
+        alert("Use a valid Gmail address");
+        return;
+    }
+
+    // validate Nigeria number
+    if(!phone.startsWith("+234")){
+        alert("Phone must start with +234");
+        return;
+    }
+
+    if(pass.length < 4){
+        alert("Password too short");
+        return;
+    }
+
+    tempUser = {email, phone, pass};
+
+    alert("OTP sent to " + phone + " (demo code is 1234)");
+
+    document.getElementById("signupBox").classList.add("hidden");
+    document.getElementById("otpBox").classList.remove("hidden");
+}
+
+/* OTP VERIFY */
+function verifyOtp(){
+    let otp = document.getElementById("otp").value;
+
+    if(otp === "1234"){
+        localStorage.setItem("ggbetUser", JSON.stringify(tempUser));
+
+        document.getElementById("otpBox").classList.add("hidden");
+        document.getElementById("doneBox").classList.remove("hidden");
+    }else{
+        alert("Wrong OTP");
+    }
+}
+
+/* BET FUNCTION */
+function bet(choice){
+    let user = localStorage.getItem("ggbetUser");
+
+    if(!user){
+        alert("Create account first!");
+        openSignup();
+        return;
+    }
+
+    balance += 50;
+    document.getElementById("balance").innerText = balance;
+
+    alert("Bet placed: " + choice);
+}
+</script>
+
+</body>
+</html>
